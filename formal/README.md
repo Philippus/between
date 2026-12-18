@@ -5,7 +5,7 @@ Machine-checked properties of `Interval` / `Relation`, over **integer endpoints*
 
 ## Running the checks by hand
 
-Prerequisites: a JDK (Apalache runs on the JVM) and Python 3,
+Prerequisites: JDK 21 or later (Apalache 0.63.0 is compiled for Java 21) and Python 3,
 [Apalache 0.63.0](https://github.com/apalache-mc/apalache/releases/tag/v0.63.0) and
 [elan](https://github.com/leanprover/elan), which installs Lean 4.19.0 from `formal/lean/lean-toolchain`
 on first use. No Mathlib is needed.
