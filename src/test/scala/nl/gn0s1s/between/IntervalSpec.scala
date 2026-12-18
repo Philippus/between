@@ -203,4 +203,10 @@ object IntervalSpec extends Properties("Interval") {
           i.clamp(d) == d
       }
   }
+
+  property("copy is not public") = {
+    classOf[Interval[?]].getDeclaredMethods
+      .filter(_.getName == "copy")
+      .forall(m => !java.lang.reflect.Modifier.isPublic(m.getModifiers))
+  }
 }
