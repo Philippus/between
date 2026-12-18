@@ -70,6 +70,7 @@ manual edits to the generated files.
 | `encloses` is the converse of `enclosedBy` | `EnclosesOk` | `encloses_iff` |
 | composition of general relations (`comp`, the union of table entries) is associative, `e` is its identity, and it distributes over union | – | `comp_assoc`, `table_eq_left`, `table_eq_right`, `comp_union_left`, `comp_union_right` |
 | converse of a composition: `!(r.s) = !s.!r`, and converse is an involution | – | `table_converse`, `conv_comp`, `conv_conv` |
+| statistics of the composition table (Table 4 of the Alspaugh page): 27 distinct results of sizes 1, 3, 5, 9 and 13; `(p)` and `(P)` occur 22 times each, `(d)` and `(D)` 9 times, `(e)` once | – | `distinct_count`, `result_sizes`, `result_frequencies` |
 | `before(p)` / `contains(p)` / `after(p)`: exactly one holds; `after`/`before` mean every point of the interval is greater/less than `p` | `PointPos` | `point_trichotomy`, `afterPt_iff`, `beforePt_iff` |
 | `with-` / `with+` exist iff the result is valid, set one endpoint, and are the identity at the current endpoint | `WithOk` | `withMinus_some_iff`, `withPlus_some_iff`, `withMinus_spec`, `withPlus_spec`, `withMinus_self`, `withPlus_self` |
 | `clamp` lands in the interval, fixes exactly its points, is idempotent, monotone, and returns a nearest point | `ClampOk` | `clamp_contains`, `clamp_eq_iff`, `clamp_idem`, `clamp_mono`, `clamp_nearest` |

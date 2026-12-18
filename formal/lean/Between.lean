@@ -7,3 +7,4 @@ import Between.Golden
 import Between.Differential
 import Between.Axioms
 import Between.Algebra
+import Between.Statistics
