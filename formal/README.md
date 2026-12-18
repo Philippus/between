@@ -86,12 +86,24 @@ that every value is identical (`pairs_match`, `points_match`, `inverse_match`, `
 - `gen.py` also parses `full` and `concur` from `Relation.scala`, so the transitivity table and the Lean and
   Apalache specs are regenerated from the source and not from a hand copy.
 
+## Other endpoint types
+
+The proofs are about `T = Int`. `src/test/.../OrderIsomorphismSpec.scala` extends them to other types: for each
+ordering it checks that `Interval[T]` returns exactly what `Interval[Int]` returns once every endpoint is replaced by
+its rank in the ordering, for every method and alias. It covers `Double` (the default total ordering, where
+`-0.0 < 0.0` and `NaN` is largest, and the IEEE ordering), `Float`, `java.math.BigDecimal` (equal values at
+different scales), Scala `BigDecimal` and `String`. Because the `Int` behavior is what the Lean model reproduces
+(`Golden.lean`), this transfers the guarantees to those types on the tested grid. This test found a real bug: the
+code compared some endpoints with `==` instead of the `Ordering`, which broke the relation algebra for `Double`
+and `Float` (fixed in #337).
+
 ## Scope
 
-Results hold for `T = Int`, not for an arbitrary `Ordering[T]`. The code uses `==` on endpoints, so a type whose
-`==` disagrees with its ordering (for example `Double` with `NaN` or `-0.0`) is not covered. The specs model the
-Scala code, they do not execute it: the differential check compares them on a finite grid (endpoints 0..4,
-points -1..5), which covers every ordering pattern of two intervals and a point but is not a proof of equivalence.
-`Option` results are modeled as 0/1-element sets in Apalache and `Option` in Lean. `Set[Interval]` from `minus`
-is a `List` in Lean and a set of tuples in Apalache. Not modeled: `Relation.constraints` (a flat-map of the
-transitivity table) and `toString`.
+Results are proven for `T = Int`. For other endpoint types they rest on `OrderIsomorphismSpec`, a finite test, and
+not on a proof; a type with an `Ordering` that is not a total preorder is not covered. Both the differential check
+and the order-isomorphism test compare on a finite grid (endpoints 0..4 for `Int`), which covers every ordering
+pattern of two intervals and a point but is not a proof of equivalence. `Interval`'s own case-class `==` and
+`hashCode` use `==` on the endpoints, so two intervals with a `NaN` endpoint are not `==`; the relation methods are
+not affected. The specs model the Scala code, they do not execute it. `Option` results are modeled as 0/1-element
+sets in Apalache and `Option` in Lean. `Set[Interval]` from `minus` is a `List` in Lean and a set of tuples in
+Apalache. Not modeled: `Relation.constraints` (a flat-map of the transitivity table) and `toString`.

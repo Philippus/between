@@ -1,7 +1,8 @@
 package nl.gn0s1s.between
 
 /** Evaluates every public method of `Interval` and `Relation` and encodes the results as integers, with endpoints
-  * mapped to `Int` by `rank`.
+  * mapped to `Int` by `rank`. The field order must match `pairRow` and `pointRow` in
+  * formal/lean/Between/Differential.lean.
   */
 object Rows {
   val relations: List[Relation] = List(`<`, m, o, fi, di, s, is, si, d, f, oi, mi, `>`)

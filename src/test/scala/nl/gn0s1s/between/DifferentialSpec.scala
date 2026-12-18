@@ -12,65 +12,18 @@ import org.scalacheck.Properties
 object DifferentialSpec extends Properties("Differential") {
   private val goldenPath = Paths.get("formal/lean/Between/Golden.lean")
 
-  private val relations: List[Relation] = List(`<`, m, o, fi, di, s, is, si, d, f, oi, mi, `>`)
+  private val relations = Rows.relations
 
   private val intervals: List[Interval[Int]] =
     (for { a <- 0 to 4; b <- (a + 1) to 4 } yield Interval[Int](a, b).get).toList
   private val points: List[Int]              = (-1 to 5).toList
 
-  private def bit(b: Boolean): Int                                      = if (b) 1 else 0
-  private def opt(o: Option[Interval[Int]]): List[Int]                  =
-    o.fold(List(0))(i => List(1, i.`-`, i.`+`))
-  private def ends(i: Interval[Int]): List[Int]                         = List(i.`-`, i.`+`)
-  private def ordered(is: Iterable[Interval[Int]]): List[Interval[Int]] = is.toList.sortBy(i => (i.`-`, i.`+`))
-  private def idx(r: Relation): Int                                     = relations.indexOf(r)
-  private def lean(xs: List[Int]): String                               = xs.mkString("[", ", ", "]")
+  private def ends(i: Interval[Int]): List[Int] = List(i.`-`, i.`+`)
+  private def idx(r: Relation): Int             = Rows.idx(r)
+  private def lean(xs: List[Int]): String       = xs.mkString("[", ", ", "]")
 
-  // The order of the fields must match `pairRow` in formal/lean/Between/Differential.lean.
-  private def pairRow(x: Interval[Int], y: Interval[Int]): List[Int] = {
-    val flags = List(
-      x < y,
-      x.before(y),
-      x.precedes(y),
-      x.m(y),
-      x.meets(y),
-      x.o(y),
-      x.overlaps(y),
-      x.fi(y),
-      x.finishedBy(y),
-      x.endedBy(y),
-      x.di(y),
-      x.contains(y),
-      x.s(y),
-      x.starts(y),
-      x.si(y),
-      x.startedBy(y),
-      x.d(y),
-      x.during(y),
-      x.f(y),
-      x.finishes(y),
-      x.ends(y),
-      x.oi(y),
-      x.overlappedBy(y),
-      x.mi(y),
-      x.metBy(y),
-      x > y,
-      x.after(y),
-      x.precededBy(y),
-      x.abuts(y),
-      x.encloses(y),
-      x.enclosedBy(y)
-    ).map(bit)
-    flags ++ List(idx(x.findRelation(y))) ++ relations.map(r => bit(r(x, y))) ++
-      opt(x.gap(y)) ++ opt(x.intersection(y)) ++ opt(x.union(y)) ++ ends(x.span(y)) ++
-      ordered(x.minus(y)).flatMap(ends)
-  }
-
-  // The order of the fields must match `pointRow` in formal/lean/Between/Differential.lean.
-  private def pointRow(x: Interval[Int], p: Int): List[Int] =
-    List(x.after(p), x.before(p), x.contains(p), x.endsAt(p), x.startsAt(p)).map(bit) ++
-      List(x.clamp(p)) ++ opt(x.`with-`(p)) ++ opt(x.`with+`(p)) ++
-      x.chop(p).fold(List(0)) { case (l, r) => 1 :: ends(l) ++ ends(r) }
+  private def pairRow(x: Interval[Int], y: Interval[Int]): List[Int] = Rows.pairRow(x, y)(identity)
+  private def pointRow(x: Interval[Int], p: Int): List[Int]          = Rows.pointRow(x, p)(identity)
 
   private def idxs(rs: Iterable[Relation]): List[Int] = rs.map(idx).toList.sorted
 
