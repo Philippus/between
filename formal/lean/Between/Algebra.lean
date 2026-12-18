@@ -22,7 +22,7 @@ theorem mem_conv {A : List Rel} {r : Rel} : r ∈ conv A ↔ r.inverse ∈ A := 
   · rintro ⟨q, hq, rfl⟩; rwa [inverse_inverse]
   · intro h; exact ⟨r.inverse, h, inverse_inverse r⟩
 
-/-! Basic relations (13 x 13 x 13 cases, checked by the kernel). -/
+/-! Basic relations (at most 13^4 cases, checked by the kernel). -/
 
 /-- `e` is a left identity. -/
 theorem table_eq_left (x : Rel) : table .eq x = [x] := by cases x <;> rfl
@@ -44,9 +44,11 @@ theorem table_assoc :
 
 /-! General relations. -/
 
+/-- `e` is a left identity of composition of general relations. -/
 theorem comp_eq_left (A : List Rel) (r : Rel) : r ∈ comp [.eq] A ↔ r ∈ A := by
   simp [mem_comp, table_eq_left]
 
+/-- `e` is a right identity of composition of general relations. -/
 theorem comp_eq_right (A : List Rel) (r : Rel) : r ∈ comp A [.eq] ↔ r ∈ A := by
   simp [mem_comp, table_eq_right]
 
@@ -118,8 +120,9 @@ theorem comp_sound (A B : List Rel) (t u v : Iv) (h1 : HoldsIn A t u) (h2 : Hold
   exact ⟨r, mem_comp.mpr ⟨x, hx, y, hy, table_sound x y r t u v hxh hyh hr⟩, hr⟩
 
 /-- Tightness of composition: every relation in `A.B` is realized by some intervals `t`, `u`, `v`
-with a member of `A` between `t` and `u` and a member of `B` between `u` and `v`. So `A.B` is the
-strongest relation that follows from `A` and `B` alone. -/
+with a member of `A` between `t` and `u` and a member of `B` between `u` and `v`. The intervals are chosen for
+each member: it does not say that every `t`, `v` related by `r` has an intermediate `u` (false over `Int`, see the
+README). -/
 theorem comp_tight (A B : List Rel) (r : Rel) (hr : r ∈ comp A B) :
     ∃ t u v : Iv, HoldsIn A t u ∧ HoldsIn B u v ∧ r.holds t v := by
   obtain ⟨x, hx, y, hy, hxy⟩ := mem_comp.mp hr
@@ -144,7 +147,8 @@ def compSteps (A : List Rel) : Steps → List Rel
   | [] => A
   | (B, _) :: rest => compSteps (comp A B) rest
 
-/-- Soundness of a chain `a0 (r1) a1 ... (rn) an`: `r1.r2. ... .rn` holds between `a0` and `an`. -/
+/-- Soundness of a chain `a0 (r1) a1 ... (rn) an` with n >= 1: `A` is `r1` between `t = a0` and `u = a1`, and `steps`
+are the rest. `r1.r2. ... .rn` holds between `a0` and `an`. -/
 theorem chain_sound : ∀ (steps : Steps) (A : List Rel) (t u : Iv),
     HoldsIn A t u → PathHolds u steps → HoldsIn (compSteps A steps) t (Steps.last u steps)
   | [], _, _, _, h, _ => h

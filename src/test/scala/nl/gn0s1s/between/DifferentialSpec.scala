@@ -18,7 +18,7 @@ object DifferentialSpec extends Properties("Differential") {
     (for { a <- 0 to 4; b <- (a + 1) to 4 } yield Interval[Int](a, b).get).toList
   private val points: List[Int]              = (-1 to 5).toList
 
-  /** Relations to compose: the empty relation, every basic relation, the named sets and some from the paper. */
+  /** Relations to compose: the empty relation, every basic relation, the named sets and four mixed sets. */
   private val constraintSets: List[Set[Relation]] =
     Set.empty[Relation] :: relations.map(r => Set[Relation](r)) ++
       List[Set[Relation]](

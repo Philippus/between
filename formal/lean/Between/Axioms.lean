@@ -80,9 +80,10 @@ theorem M5 (i j k l : Iv) (h1 : Meets i j) (h2 : Meets j l) (h3 : Meets i k) (h4
   have := j.h; have := k.h; simp only [meets_iff] at *
   exact ext j k (by omega) (by omega)
 
-/-- `AxiomSpec.scala` states M5 as a biconditional,
-`((i meets j && j meets l) && (i meets k && k meets l)) == (j == k)`. That is not a theorem: the converse
-direction (`j == k` implies the meets) fails, e.g. `j = k = [0,1]`, `i = [5,6]`, `l = [7,8]`. -/
+/-- M5 is an implication, not a biconditional:
+`((i meets j && j meets l) && (i meets k && k meets l)) == (j == k)` is not a theorem. The converse
+direction (`j == k` implies the meets) fails, e.g. `j = k = [0,1]`, `i = [5,6]`, `l = [7,8]`.
+(`AxiomSpec` tested the biconditional until #339.) -/
 theorem M5_iff_is_false :
     ¬ ∀ i j k l : Iv, ((Meets i j ∧ Meets j l) ∧ (Meets i k ∧ Meets k l)) ↔ j = k := by
   intro h

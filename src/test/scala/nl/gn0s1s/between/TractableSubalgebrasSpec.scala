@@ -8,8 +8,9 @@ import org.scalacheck.Prop.forAll
   * their sizes on https://thomasalspaugh.org/pub/fnd/allen.html.
   *
   * A relation is a set of basic relations, held as a bit mask. Each subalgebra must have the stated size and be closed
-  * under converse, intersection and composition. The composition is built from `Relation.transitivityTable`, so a wrong
-  * table entry breaks the closure.
+  * under converse, intersection and composition. The composition is built from `Relation.transitivityTable`. The
+  * closure checks do not catch every wrong table entry; `TransitivityTableSpec` and the Lean `table_match` guard the
+  * table.
   */
 object TractableSubalgebrasSpec extends Properties("Tractable subalgebras") {
   private val basic: Vector[Relation] = Vector(`<`, m, o, fi, di, s, is, si, d, f, oi, mi, `>`)

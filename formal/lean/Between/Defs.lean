@@ -36,7 +36,7 @@ def Rel.holds : Rel → Iv → Iv → Prop
   | .fi, t, u => rF u t
   | .di, t, u => rD u t
   | .s,  t, u => rS t u
-  | .eq, t, u => t.lo = u.lo ∧ t.hi = u.hi   -- case-class equality
+  | .eq, t, u => t.lo = u.lo ∧ t.hi = u.hi   -- `sameAs` (ordering.equiv)
   | .si, t, u => rS u t
   | .d,  t, u => rD t u
   | .f,  t, u => rF t u
