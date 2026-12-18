@@ -238,5 +238,80 @@ theorem minus_nil_iff (t s : Iv) : t.minus s = [] ↔ t.enclosedBy s := by
     · simp at this
   · intro h; simp [minus, h]
 
+/-! ## Point operations -/
+
+theorem encloses_iff (t s : Iv) : t.encloses s ↔ s.enclosedBy t := by
+  obtain ⟨a, b, h1⟩ := t; obtain ⟨c, e, h2⟩ := s
+  simp only [encloses, enclosedBy_iff, Rel.holds, rD, rS, rF]; omega
+
+/-- A point is before, in, or after an interval, and exactly one of the three. -/
+theorem point_trichotomy (t : Iv) (p : Int) :
+    (t.beforePt p ∧ ¬ t.containsPt p ∧ ¬ t.afterPt p) ∨
+    (¬ t.beforePt p ∧ t.containsPt p ∧ ¬ t.afterPt p) ∨
+    (¬ t.beforePt p ∧ ¬ t.containsPt p ∧ t.afterPt p) := by
+  have := t.h; simp only [beforePt, containsPt, afterPt]; omega
+
+/-- `after(p)`: every point of the interval is greater than `p`. -/
+theorem afterPt_iff (t : Iv) (p : Int) : t.afterPt p ↔ ∀ q, t.containsPt q → p < q := by
+  have := t.h; simp only [afterPt, containsPt]
+  constructor
+  · intro h q hq; omega
+  · intro h; exact h t.lo ⟨Int.le_refl _, by omega⟩
+
+/-- `before(p)`: every point of the interval is less than `p`. -/
+theorem beforePt_iff (t : Iv) (p : Int) : t.beforePt p ↔ ∀ q, t.containsPt q → q < p := by
+  have := t.h; simp only [beforePt, containsPt]
+  constructor
+  · intro h q hq; omega
+  · intro h; exact h t.hi ⟨by omega, Int.le_refl _⟩
+
+theorem withMinus_some_iff (t : Iv) (p : Int) : (∃ r, t.withMinus p = some r) ↔ p < t.hi := by
+  unfold withMinus; constructor
+  · rintro ⟨r, hr⟩; have := mk?_eq_some hr; have := r.h; omega
+  · intro h; exact mk?_isSome h
+
+theorem withPlus_some_iff (t : Iv) (p : Int) : (∃ r, t.withPlus p = some r) ↔ t.lo < p := by
+  unfold withPlus; constructor
+  · rintro ⟨r, hr⟩; have := mk?_eq_some hr; have := r.h; omega
+  · intro h; exact mk?_isSome h
+
+theorem withMinus_spec (t r : Iv) (p : Int) (h : t.withMinus p = some r) :
+    r.lo = p ∧ r.hi = t.hi := mk?_eq_some h
+
+theorem withPlus_spec (t r : Iv) (p : Int) (h : t.withPlus p = some r) :
+    r.lo = t.lo ∧ r.hi = p := mk?_eq_some h
+
+/-- Replacing an endpoint by itself is the identity. -/
+theorem withMinus_self (t : Iv) : t.withMinus t.lo = some t := by
+  unfold withMinus mk?; simp [t.h]
+
+theorem withPlus_self (t : Iv) : t.withPlus t.hi = some t := by
+  unfold withPlus mk?; simp [t.h]
+
+/-- `clamp` is `max lo (min p hi)`. -/
+theorem clamp_eq (t : Iv) (p : Int) : t.clamp p = max t.lo (min p t.hi) := by
+  have := t.h; unfold clamp
+  split
+  · omega
+  · split <;> omega
+
+/-- `clamp` lands in the interval and is the identity exactly on its points. -/
+theorem clamp_contains (t : Iv) (p : Int) : t.containsPt (t.clamp p) := by
+  have := t.h; rw [clamp_eq]; simp only [containsPt]; omega
+
+theorem clamp_eq_iff (t : Iv) (p : Int) : t.clamp p = p ↔ t.containsPt p := by
+  have := t.h; rw [clamp_eq]; simp only [containsPt]; omega
+
+theorem clamp_idem (t : Iv) (p : Int) : t.clamp (t.clamp p) = t.clamp p :=
+  (clamp_eq_iff t _).mpr (clamp_contains t p)
+
+theorem clamp_mono (t : Iv) (p q : Int) (h : p ≤ q) : t.clamp p ≤ t.clamp q := by
+  have := t.h; rw [clamp_eq, clamp_eq]; omega
+
+/-- `clamp p` is a nearest point of the interval to `p`. -/
+theorem clamp_nearest (t : Iv) (p q : Int) (hq : t.containsPt q) :
+    ((t.clamp p) - p).natAbs ≤ (q - p).natAbs := by
+  have := t.h; rw [clamp_eq]; simp only [containsPt] at hq; omega
+
 end Iv
 end Between

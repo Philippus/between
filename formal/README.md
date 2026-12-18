@@ -24,7 +24,7 @@ export PATH=$HOME/.elan/bin:$PATH
 Everything at once (from the repository root):
 
 ```sh
-formal/run.sh     # regenerate specs, run both Apalache modules, build the Lean proofs
+formal/run.sh     # regenerate specs, run the Apalache modules, build the Lean proofs
 ```
 
 Or step by step:
@@ -37,7 +37,9 @@ $APALACHE check --length=0 --init=Init --next=Next \
   --inv=ExactlyOne,InverseOk,InverseInvolutive,TableSound,TableTotal Allen.tla
 $APALACHE check --length=0 --init=Init --next=Next \
   --inv=OpsValid,SpanLeast,GapOk,InterOk,UnionOk,MinusOk,ChopOk AllenOps.tla
-# expect: "The outcome is: NoError" and "EXITCODE: OK" for both
+$APALACHE check --length=0 --init=Init --next=Next \
+  --inv=EnclosesOk,PointPos,WithOk,ClampOk AllenPoints.tla
+# expect: "The outcome is: NoError" and "EXITCODE: OK" for all three
 
 cd ../lean && lake build          # expect: "Build completed successfully."
 ```
@@ -63,12 +65,15 @@ manual edits to the generated files.
 | `union` exists iff there is no gap, and then equals `span` | `UnionOk` | `union_some_iff`, `union_eq_span` |
 | `minus`: pieces lie in `this`, avoid `s`, are pairwise disjoint, are maximal, and the result is empty iff `this` is enclosed by `s`; pieces built with `new Interval` are valid | `MinusOk`, `OpsValid` | `minus_enclosed`, `minus_disjoint`, `minus_pairwise`, `minus_covers`, `minus_nil_iff` |
 | `chop` splits at `p` into two intervals that meet | `ChopOk` | `chop_some_iff`, `chop_spec` |
+| `encloses` is the converse of `enclosedBy` | `EnclosesOk` | `encloses_iff` |
+| `before(p)` / `contains(p)` / `after(p)`: exactly one holds; `after`/`before` mean every point of the interval is greater/less than `p` | `PointPos` | `point_trichotomy`, `afterPt_iff`, `beforePt_iff` |
+| `with-` / `with+` exist iff the result is valid, set one endpoint, and are the identity at the current endpoint | `WithOk` | `withMinus_some_iff`, `withPlus_some_iff`, `withMinus_spec`, `withPlus_spec`, `withMinus_self`, `withPlus_self` |
+| `clamp` lands in the interval, fixes exactly its points, is idempotent, monotone, and returns a nearest point | `ClampOk` | `clamp_contains`, `clamp_eq_iff`, `clamp_idem`, `clamp_mono`, `clamp_nearest` |
 
 ## Scope
 
 Results hold for `T = Int`, not for an arbitrary `Ordering[T]`. The specs model the Scala code, they do
 not execute it: `gen.py` ties the transitivity table to `Relation.scala`, but the relation and operation
-definitions in `Allen.tla`, `AllenOps.tla`, `Defs.lean` and `Ops.lean` are hand-copied from `Interval.scala`.
+definitions in `Allen.tla`, `AllenOps.tla`, `AllenPoints.tla`, `Defs.lean` and `Ops.lean` are hand-copied from `Interval.scala`.
 `Option` results are modeled as 0/1-element sets in Apalache and `Option` in Lean. `Set[Interval]` from
-`minus` is a `List` in Lean and a set of tuples in Apalache. Not modeled: `clamp`, `contains(p)`, `with-`/`with+`,
-`after`/`before(p)`, `encloses`, `abuts` as public methods.
+`minus` is a `List` in Lean and a set of tuples in Apalache. The aliases (`before`, `precedes`, `meets`, ...) are not modeled separately, since they are one-line delegations.

@@ -10,4 +10,6 @@ python3 -I gen.py
   --inv=ExactlyOne,InverseOk,InverseInvolutive,TableSound,TableTotal Allen.tla)
 (cd apalache && "$APALACHE" check --length=0 --init=Init --next=Next \
   --inv=OpsValid,SpanLeast,GapOk,InterOk,UnionOk,MinusOk,ChopOk AllenOps.tla)
+(cd apalache && "$APALACHE" check --length=0 --init=Init --next=Next \
+  --inv=EnclosesOk,PointPos,WithOk,ClampOk AllenPoints.tla)
 (cd lean && lake build)

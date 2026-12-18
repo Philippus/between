@@ -48,5 +48,26 @@ noncomputable def minus (t s : Iv) : List Iv :=
 noncomputable def chop (t : Iv) (p : Int) : Option (Iv × Iv) :=
   if h : t.lo < p ∧ t.hi > p then some (⟨t.lo, p, h.1⟩, ⟨p, t.hi, h.2⟩) else none
 
+/-! Point operations. -/
+
+def encloses (t s : Iv) : Prop :=
+  Rel.di.holds t s ∨ Rel.eq.holds t s ∨ Rel.si.holds t s ∨ Rel.fi.holds t s
+
+/-- `after(p)` -/
+def afterPt (t : Iv) (p : Int) : Prop := p < t.lo
+/-- `before(p)` -/
+def beforePt (t : Iv) (p : Int) : Prop := t.hi < p
+/-- `contains(p)` -/
+def containsPt (t : Iv) (p : Int) : Prop := t.lo ≤ p ∧ t.hi ≥ p
+
+/-- `with-` -/
+noncomputable def withMinus (t : Iv) (p : Int) : Option Iv := mk? p t.hi
+/-- `with+` -/
+noncomputable def withPlus (t : Iv) (p : Int) : Option Iv := mk? t.lo p
+
+/-- `clamp` -/
+def clamp (t : Iv) (p : Int) : Int :=
+  if p < t.lo then t.lo else if p > t.hi then t.hi else p
+
 end Iv
 end Between
