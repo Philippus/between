@@ -129,4 +129,35 @@ object TractableSubalgebrasSpec extends Properties("Tractable subalgebras") {
   /** The proof of Theorem 3.5 relies on this. */
   property("H is the only subalgebra containing (m)") =
     memberSets.collect { case (name, x) if x.contains(bit(m)) => name } == Seq("H")
+
+  property("the bit mask composition agrees with Relation.constraints for every basic relation and every relation") =
+    basic.forall { x =>
+      (0 until count).forall { a =>
+        compose(bit(x), a) == mask(Relation.constraints(Set(x), members(a))) &&
+        compose(a, bit(x)) == mask(Relation.constraints(members(a), Set(x)))
+      }
+    }
+
+  /** Alspaugh: `H` is the only subalgebra containing all 13 basic relations. */
+  property("H is the only subalgebra containing all 13 basic relations") =
+    memberSets.collect { case (name, x) if basic.forall(r => x.contains(bit(r))) => name } == Seq("H")
+
+  /** Krokhin et al., p. 598: `A-SAT({r})` is NP-complete iff `r ∩ r⁻¹ = (m mi)`, or `r ∩ r⁻¹ = ∅` and neither `r` nor
+    * `r⁻¹` is contained in one of four relations. It is independent of the 18 definitions above.
+    */
+  property("the single relations outside all 18 subalgebras are the NP-complete ones of the paper") = {
+    val four                        = List(
+      Set[Relation](`<`, m, o, di, s, fi),
+      Set[Relation](`<`, m, o, di, si, fi),
+      Set[Relation](`<`, m, o, d, s, f),
+      Set[Relation](`<`, m, o, d, s, fi)
+    ).map(mask)
+    def npComplete(r: Int): Boolean = {
+      val both = r & converse(r)
+      both == mask(Set(m, mi)) ||
+      (both == 0 && !four.exists(q => contains(q, r) || contains(q, converse(r))))
+    }
+    val outside                     = (0 until count).filter(a => !memberSets.exists(_._2.contains(a)))
+    outside == (0 until count).filter(npComplete)
+  }
 }

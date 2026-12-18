@@ -133,16 +133,24 @@ object AxiomSpec extends Properties("Axiom") {
       (m.meets(k) && k.meets(n))
   }
 
-  // k is either the same period as j (so that i:k:l holds, and the axiom forces k == j) or an arbitrary period
+  // k is the same period as j (so that i:k:l holds), a near miss that meets i or l but not both, or an arbitrary period.
+  // If both meets hold, k = [q, r] is forced, so the axiom is only falsifiable if the near misses are generated.
   def genM5 =
     for {
-      p <- Gen.choose(Instant.MIN, Instant.MAX)
-      q <- Gen.choose(p, Instant.MAX) if p < q
-      r <- Gen.choose(q, Instant.MAX) if q < r
-      s <- Gen.choose(r, Instant.MAX) if r < s
-      u <- Gen.choose(Instant.MIN, Instant.MAX)
-      v <- Gen.choose(u, Instant.MAX) if u < v
-      k <- Gen.oneOf(Interval[Instant](q, r).get, Interval[Instant](u, v).get)
+      p      <- Gen.choose(Instant.MIN, Instant.MAX)
+      q      <- Gen.choose(p, Instant.MAX) if p < q
+      r      <- Gen.choose(q, Instant.MAX) if q < r
+      s      <- Gen.choose(r, Instant.MAX) if r < s
+      u      <- Gen.choose(Instant.MIN, Instant.MAX)
+      v      <- Gen.choose(u, Instant.MAX) if u < v
+      rEarly <- Gen.choose(q, Instant.MAX) if q < rEarly && rEarly != r
+      qLate  <- Gen.choose(Instant.MIN, r) if qLate < r && qLate != q
+      k      <- Gen.oneOf(
+                  Interval[Instant](q, r).get,
+                  Interval[Instant](q, rEarly).get,
+                  Interval[Instant](qLate, r).get,
+                  Interval[Instant](u, v).get
+                )
     } yield (
       Interval[Instant](p, q).get, // i
       Interval[Instant](q, r).get, // j
@@ -155,12 +163,14 @@ object AxiomSpec extends Properties("Axiom") {
 
   // Allen's M5 is an implication: j == k does not imply that i:j:l holds, so it must not be tested as an equivalence.
   property("M5: There is only one time period between any two meeting-places.") = forAll(genM5) { case (i, j, l, k) =>
-    !m5Premise(i, j, l, k) || j == k
+    !m5Premise(i, j, l, k) || j.sameAs(k)
   }
 
-  property("M5: the generator exercises both a true and a false premise") = forAll(Gen.listOfN(100, genM5)) { cases =>
-    cases.exists { case (i, j, l, k) => m5Premise(i, j, l, k) } &&
-    cases.exists { case (i, j, l, k) => !m5Premise(i, j, l, k) }
+  property("M5: the generator exercises a true premise and both near misses") = forAll(Gen.listOfN(100, genM5)) {
+    cases =>
+      cases.exists { case (i, j, l, k) => m5Premise(i, j, l, k) } &&
+      cases.exists { case (i, _, l, k) => i.meets(k) && !k.meets(l) } &&
+      cases.exists { case (i, _, l, k) => !i.meets(k) && k.meets(l) }
   }
 
   property("M4.1: i:j implies m:i+j:n") = forAll(genM4) { case (i, j, startOfM, endOfN) =>
