@@ -112,4 +112,20 @@ object TractableSubalgebrasSpec extends Properties("Tractable subalgebras") {
 
     property(s"$name is closed under composition") = all.forall(a => all.forall(b => lookup(compose(a, b))))
   }
+
+  private val memberSets: Seq[(String, Set[Int])] =
+    subalgebras.map { case (name, isMember, _) => name -> (0 until count).filter(isMember).toSet }
+
+  property("no subalgebra is contained in another") = {
+    for { (a, x) <- memberSets; (b, y) <- memberSets if a != b } yield x.subsetOf(y)
+  }.forall(!_)
+
+  /** Theorem 2.3: a relation outside all 18 subalgebras is NP-complete on its own. The paper counts 667 of them. */
+  property("667 relations lie outside all 18 subalgebras") = (0 until count).count(a =>
+    !memberSets.exists(_._2.contains(a))
+  ) == 667
+
+  /** The proof of Theorem 3.5 relies on this. */
+  property("H is the only subalgebra containing (m)") =
+    memberSets.collect { case (name, x) if x.contains(bit(m)) => name } == Seq("H")
 }
