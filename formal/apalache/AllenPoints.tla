@@ -1,6 +1,6 @@
 ---- MODULE AllenPoints ----
 \* Point operations of Interval.scala (after/before/contains/with-/with+/clamp/encloses),
-\* checked over ALL integer endpoints. p is c1 and an arbitrary second point q is c2.
+\* checked over ALL integer endpoints. p is c1 and a second point q is c2; Allen.Init gives c1 < c2, so q > p.
 EXTENDS Integers, AllenOps
 
 \* @type: Int;
