@@ -38,7 +38,7 @@ case object s extends Relation {
 case object is extends Relation {
   override val toString = "=="
 
-  def apply[T](t: Interval[T], s: Interval[T]): Boolean = t == s
+  def apply[T](t: Interval[T], s: Interval[T]): Boolean = t.sameAs(s)
   val inverse: Relation                                 = this
 }
 
