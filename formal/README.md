@@ -108,9 +108,11 @@ The relation and operation definitions in the specs are copies of `Interval.scal
 mistakes, `src/test/scala/.../DifferentialSpec.scala` runs the **real library** on all 100 pairs of intervals
 with endpoints in 0..4 and 70 (interval, point) cases, covering every public method and alias (`endedBy`,
 `precededBy`, ...), `findRelation`, `Relation.apply`/`inverse`, `Relation.full/dur/con/concur` and all 169
-entries of the real `transitivityTable`. It renders the results as `lean/Between/Golden.lean`.
+entries of the real `transitivityTable`, and `Relation.constraints` on all 484 pairs of 22 relations (the
+empty relation, every basic relation, the named sets and some from the paper). It renders the results as `lean/Between/Golden.lean`.
 `lean/Between/Differential.lean` then evaluates the Lean model on the same inputs, and the kernel checks
-that every value is identical (`pairs_match`, `points_match`, `inverse_match`, `sets_match`, `table_match`).
+that every value is identical (`pairs_match`, `points_match`, `inverse_match`, `sets_match`, `table_match`, `constraints_match`). The last one ties `Relation.constraints`
+to `comp` in `Algebra.lean`, so the proofs about `comp` are about the function the library calls.
 
 - `sbt test` fails if `Golden.lean` is stale. After changing `Interval.scala` or `Relation.scala`, regenerate
   with `UPDATE_GOLDEN=1 sbt test`, then run `lake build`: a behavior change that the model does not follow
@@ -138,4 +140,4 @@ pattern of two intervals and a point but is not a proof of equivalence. `Interva
 `hashCode` use `==` on the endpoints, so two intervals with a `NaN` endpoint are not `==`; the relation methods are
 not affected. The specs model the Scala code, they do not execute it. `Option` results are modeled as 0/1-element
 sets in Apalache and `Option` in Lean. `Set[Interval]` from `minus` is a `List` in Lean and a set of tuples in
-Apalache. Not modeled: `Relation.constraints` (a flat-map of the transitivity table) and `toString`.
+Apalache. Not modeled: `toString`.
