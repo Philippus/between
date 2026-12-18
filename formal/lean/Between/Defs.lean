@@ -77,4 +77,7 @@ def W.ok (w : W) : Bool :=
   w.r1.holdsB w.a1 w.a2 w.b1 w.b2 && w.r2.holdsB w.b1 w.b2 w.c1 w.c2 &&
   w.r.holdsB w.a1 w.a2 w.c1 w.c2
 
+instance (r : Rel) (t u : Iv) : Decidable (r.holds t u) := by
+  cases r <;> simp only [Rel.holds, rLt, rM, rO, rS, rD, rF] <;> infer_instance
+
 end Between

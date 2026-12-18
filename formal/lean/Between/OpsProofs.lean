@@ -43,7 +43,7 @@ theorem span_encloses (t s : Iv) :
 /-! ## gap -/
 
 theorem gap_some_iff (t s : Iv) : (∃ g, t.gap s = some g) ↔ (t.hi < s.lo ∨ s.hi < t.lo) := by
-  unfold gap; rw [lt_iff, gt_iff]
+  unfold gap; simp only [lt_iff, gt_iff]
   constructor
   · rintro ⟨g, hg⟩; split at hg
     · assumption
@@ -94,7 +94,7 @@ theorem intersection_encloses (t s i : Iv) (h : t.intersection s = some i) :
 /-! ## union -/
 
 theorem union_some_iff (t s : Iv) : (∃ u, t.union s = some u) ↔ ¬(t.hi < s.lo ∨ s.hi < t.lo) := by
-  unfold union; rw [lt_iff, gt_iff]
+  unfold union; simp only [lt_iff, gt_iff]
   constructor
   · rintro ⟨u, hu⟩; split at hu
     · assumption

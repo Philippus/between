@@ -70,10 +70,28 @@ manual edits to the generated files.
 | `with-` / `with+` exist iff the result is valid, set one endpoint, and are the identity at the current endpoint | `WithOk` | `withMinus_some_iff`, `withPlus_some_iff`, `withMinus_spec`, `withPlus_spec`, `withMinus_self`, `withPlus_self` |
 | `clamp` lands in the interval, fixes exactly its points, is idempotent, monotone, and returns a nearest point | `ClampOk` | `clamp_contains`, `clamp_eq_iff`, `clamp_idem`, `clamp_mono`, `clamp_nearest` |
 
+## Differential check: tying the model to the Scala code
+
+The relation and operation definitions in the specs are copies of `Interval.scala`. To catch transcription
+mistakes, `src/test/scala/.../DifferentialSpec.scala` runs the **real library** on all 100 pairs of intervals
+with endpoints in 0..4 and 70 (interval, point) cases, covering every public method and alias (`endedBy`,
+`precededBy`, ...), `findRelation`, `Relation.apply`/`inverse`, `Relation.full/dur/con/concur` and all 169
+entries of the real `transitivityTable`. It renders the results as `lean/Between/Golden.lean`.
+`lean/Between/Differential.lean` then evaluates the Lean model on the same inputs, and the kernel checks
+that every value is identical (`pairs_match`, `points_match`, `inverse_match`, `sets_match`, `table_match`).
+
+- `sbt test` fails if `Golden.lean` is stale. After changing `Interval.scala` or `Relation.scala`, regenerate
+  with `UPDATE_GOLDEN=1 sbt test`, then run `lake build`: a behavior change that the model does not follow
+  makes the Lean build fail.
+- `gen.py` also parses `full` and `concur` from `Relation.scala`, so the transitivity table and the Lean and
+  Apalache specs are regenerated from the source and not from a hand copy.
+
 ## Scope
 
-Results hold for `T = Int`, not for an arbitrary `Ordering[T]`. The specs model the Scala code, they do
-not execute it: `gen.py` ties the transitivity table to `Relation.scala`, but the relation and operation
-definitions in `Allen.tla`, `AllenOps.tla`, `AllenPoints.tla`, `Defs.lean` and `Ops.lean` are hand-copied from `Interval.scala`.
-`Option` results are modeled as 0/1-element sets in Apalache and `Option` in Lean. `Set[Interval]` from
-`minus` is a `List` in Lean and a set of tuples in Apalache. The aliases (`before`, `precedes`, `meets`, ...) are not modeled separately, since they are one-line delegations.
+Results hold for `T = Int`, not for an arbitrary `Ordering[T]`. The code uses `==` on endpoints, so a type whose
+`==` disagrees with its ordering (for example `Double` with `NaN` or `-0.0`) is not covered. The specs model the
+Scala code, they do not execute it: the differential check compares them on a finite grid (endpoints 0..4,
+points -1..5), which covers every ordering pattern of two intervals and a point but is not a proof of equivalence.
+`Option` results are modeled as 0/1-element sets in Apalache and `Option` in Lean. `Set[Interval]` from `minus`
+is a `List` in Lean and a set of tuples in Apalache. Not modeled: `Relation.constraints` (a flat-map of the
+transitivity table) and `toString`.

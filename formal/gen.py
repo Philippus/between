@@ -9,8 +9,14 @@ src = (root.parent / "src/main/scala/nl/gn0s1s/between/Relation.scala").read_tex
 NAME = {"<": "lt", "m": "m", "o": "o", "fi": "fi", "di": "di", "s": "s", "is": "eq",
         "si": "si", "d": "d", "f": "f", "oi": "oi", "mi": "mi", ">": "gt"}
 ORDER = ["lt", "m", "o", "fi", "di", "s", "eq", "si", "d", "f", "oi", "mi", "gt"]
-SETS = {"full": set(ORDER),
-        "concur": {NAME[x] for x in "o fi di s is si d f oi".split()}}
+
+def parse_set(name):
+    m = re.search(rf"val {name}:\s*Set\[Relation\]\s*=\s*Set\(([^)]*)\)", src)
+    return {NAME[x.strip().strip("`")] for x in m.group(1).split(",")}
+
+
+# the named sets are parsed from the source too, so a change there is picked up
+SETS = {name: parse_set(name) for name in ("full", "concur")}
 
 body = src.split("val transitivityTable")[1].split("def constraints")[0]
 table = {}
