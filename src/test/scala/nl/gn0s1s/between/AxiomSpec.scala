@@ -133,22 +133,34 @@ object AxiomSpec extends Properties("Axiom") {
       (m.meets(k) && k.meets(n))
   }
 
+  // k is either the same period as j (so that i:k:l holds, and the axiom forces k == j) or an arbitrary period
   def genM5 =
     for {
       p <- Gen.choose(Instant.MIN, Instant.MAX)
       q <- Gen.choose(p, Instant.MAX) if p < q
       r <- Gen.choose(q, Instant.MAX) if q < r
       s <- Gen.choose(r, Instant.MAX) if r < s
+      u <- Gen.choose(Instant.MIN, Instant.MAX)
+      v <- Gen.choose(u, Instant.MAX) if u < v
+      k <- Gen.oneOf(Interval[Instant](q, r).get, Interval[Instant](u, v).get)
     } yield (
       Interval[Instant](p, q).get, // i
       Interval[Instant](q, r).get, // j
       Interval[Instant](r, s).get, // l
-      Interval[Instant](q, s).get  // k
+      k
     )
 
+  private def m5Premise(i: Interval[Instant], j: Interval[Instant], l: Interval[Instant], k: Interval[Instant]) =
+    (i.meets(j) && j.meets(l)) && (i.meets(k) && k.meets(l))
+
+  // Allen's M5 is an implication: j == k does not imply that i:j:l holds, so it must not be tested as an equivalence.
   property("M5: There is only one time period between any two meeting-places.") = forAll(genM5) { case (i, j, l, k) =>
-    ((i.meets(j) && j.meets(l)) &&
-      (i.meets(k) && k.meets(l))) == (j == k)
+    !m5Premise(i, j, l, k) || j == k
+  }
+
+  property("M5: the generator exercises both a true and a false premise") = forAll(Gen.listOfN(100, genM5)) { cases =>
+    cases.exists { case (i, j, l, k) => m5Premise(i, j, l, k) } &&
+    cases.exists { case (i, j, l, k) => !m5Premise(i, j, l, k) }
   }
 
   property("M4.1: i:j implies m:i+j:n") = forAll(genM4) { case (i, j, startOfM, endOfN) =>
