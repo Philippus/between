@@ -1,7 +1,7 @@
 package nl.gn0s1s.between
 
-import org.scalacheck.{Gen, Properties}
-import org.scalacheck.Prop.forAll
+import org.scalacheck.{Gen, Prop, Properties}
+import org.scalacheck.Prop.*
 
 /** The 18 maximal tractable subalgebras of Allen's algebra (Table III of Krokhin, Jeavons and Jonsson, "Reasoning about
   * temporal relations: The tractable subalgebras of Allen's interval algebra", J. ACM 50(5), 2003), as listed with
@@ -102,50 +102,51 @@ object TractableSubalgebrasSpec extends Properties("Tractable subalgebras") {
   )
 
   for ((name, isMember, size) <- subalgebras) {
-    val all    = (0 until count).filter(isMember)
-    val lookup = Array.tabulate(count)(isMember)
+    lazy val all    = (0 until count).filter(isMember)
+    lazy val lookup = Array.tabulate(count)(isMember)
 
-    property(s"$name has $size relations") = all.size == size
+    property(s"$name has $size relations") = Prop.delay(all.size == size)
 
-    property(s"$name is closed under converse") = all.forall(a => lookup(converse(a)))
+    property(s"$name is closed under converse") = Prop.delay(all.forall(a => lookup(converse(a))))
 
-    property(s"$name is closed under intersection") = all.forall(a => all.forall(b => lookup(a & b)))
+    property(s"$name is closed under intersection") = Prop.delay(all.forall(a => all.forall(b => lookup(a & b))))
 
-    property(s"$name is closed under composition") = all.forall(a => all.forall(b => lookup(compose(a, b))))
+    property(s"$name is closed under composition") =
+      Prop.delay(all.forall(a => all.forall(b => lookup(compose(a, b)))))
   }
 
   private val memberSets: Seq[(String, Set[Int])] =
     subalgebras.map { case (name, isMember, _) => name -> (0 until count).filter(isMember).toSet }
 
-  property("no subalgebra is contained in another") = {
-    for { (a, x) <- memberSets; (b, y) <- memberSets if a != b } yield x.subsetOf(y)
-  }.forall(!_)
+  property("no subalgebra is contained in another") = Prop.delay(
+    (for { (a, x) <- memberSets; (b, y) <- memberSets if a != b } yield x.subsetOf(y)).forall(!_)
+  )
 
   /** Theorem 2.3: a relation outside all 18 subalgebras is NP-complete on its own. The paper counts 667 of them. */
-  property("667 relations lie outside all 18 subalgebras") = (0 until count).count(a =>
-    !memberSets.exists(_._2.contains(a))
-  ) == 667
+  property("667 relations lie outside all 18 subalgebras") = Prop.delay(
+    (0 until count).count(a => !memberSets.exists(_._2.contains(a))) == 667
+  )
 
   /** The proof of Theorem 3.5 relies on this. */
   property("H is the only subalgebra containing (m)") =
-    memberSets.collect { case (name, x) if x.contains(bit(m)) => name } == Seq("H")
+    Prop.delay(memberSets.collect { case (name, x) if x.contains(bit(m)) => name } == Seq("H"))
 
   property("the bit mask composition agrees with Relation.constraints for every basic relation and every relation") =
-    basic.forall { x =>
+    Prop.delay(basic.forall { x =>
       (0 until count).forall { a =>
         compose(bit(x), a) == mask(Relation.constraints(Set(x), members(a))) &&
         compose(a, bit(x)) == mask(Relation.constraints(members(a), Set(x)))
       }
-    }
+    })
 
   /** Alspaugh: `H` is the only subalgebra containing all 13 basic relations. */
   property("H is the only subalgebra containing all 13 basic relations") =
-    memberSets.collect { case (name, x) if basic.forall(r => x.contains(bit(r))) => name } == Seq("H")
+    Prop.delay(memberSets.collect { case (name, x) if basic.forall(r => x.contains(bit(r))) => name } == Seq("H"))
 
   /** Krokhin et al., p. 598: `A-SAT({r})` is NP-complete iff `r ∩ r⁻¹ = (m mi)`, or `r ∩ r⁻¹ = ∅` and neither `r` nor
     * `r⁻¹` is contained in one of four relations. It is independent of the 18 definitions above.
     */
-  property("the single relations outside all 18 subalgebras are the NP-complete ones of the paper") = {
+  property("the single relations outside all 18 subalgebras are the NP-complete ones of the paper") = Prop.delay {
     val four                        = List(
       Set[Relation](`<`, m, o, di, s, fi),
       Set[Relation](`<`, m, o, di, si, fi),

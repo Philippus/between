@@ -9,8 +9,6 @@ open Rel
 local macro "arith" : tactic =>
   `(tactic| (simp only [Rel.holds, rLt, rM, rO, rS, rD, rF] at * <;> omega))
 
-set_option maxHeartbeats 4000000
-
 /-- 1a. At most one relation holds. -/
 theorem unique (t u : Iv) (r q : Rel) (hr : r.holds t u) (hq : q.holds t u) : r = q := by
   obtain ⟨a, b, h1⟩ := t; obtain ⟨c, e, h2⟩ := u
@@ -40,6 +38,7 @@ theorem inverse_holds (r : Rel) (t u : Iv) : r.inverse.holds u t ↔ r.holds t u
 /-- 2b. `inverse` is an involution. -/
 theorem inverse_inverse (r : Rel) : r.inverse.inverse = r := by cases r <;> rfl
 
+set_option maxHeartbeats 4000000 in
 /-- 3a. Soundness of `transitivityTable` for every integer-endpoint triple of intervals:
 the actual relation between `t` and `v` is always in the table entry. -/
 theorem table_sound (r1 r2 r : Rel) (t u v : Iv)

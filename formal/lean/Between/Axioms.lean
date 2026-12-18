@@ -12,9 +12,9 @@ def Meets (t s : Iv) : Prop := Rel.m.holds t s
 theorem meets_iff (t s : Iv) : Meets t s ↔ t.hi = s.lo := Iff.rfl
 
 /-- `i : m : l` -- some period lies between the end of `i` and the start of `l`. -/
-def Between (i l : Iv) : Prop := ∃ m, Meets i m ∧ Meets m l
+def Separated (i l : Iv) : Prop := ∃ m, Meets i m ∧ Meets m l
 
-theorem between_iff (i l : Iv) : Between i l ↔ i.hi < l.lo := by
+theorem separated_iff (i l : Iv) : Separated i l ↔ i.hi < l.lo := by
   constructor
   · rintro ⟨m, h1, h2⟩; have := m.h; simp only [meets_iff] at h1 h2; omega
   · intro h; exact ⟨⟨i.hi, l.lo, h⟩, rfl, rfl⟩
@@ -30,10 +30,10 @@ theorem M1 (i j k l : Iv) : Meets i j → Meets i k → Meets l j → Meets l k 
 /-- M2: if `i` meets `j` and `k` meets `l`, then exactly one of: `i` meets `l`; there is an `m` with
 `i : m : l`; there is an `n` with `k : n : j`. -/
 theorem M2 (i j k l : Iv) (h1 : Meets i j) (h2 : Meets k l) :
-    (Meets i l ∧ ¬ Between i l ∧ ¬ Between k j) ∨
-    (¬ Meets i l ∧ Between i l ∧ ¬ Between k j) ∨
-    (¬ Meets i l ∧ ¬ Between i l ∧ Between k j) := by
-  simp only [meets_iff, between_iff] at *; omega
+    (Meets i l ∧ ¬ Separated i l ∧ ¬ Separated k j) ∨
+    (¬ Meets i l ∧ Separated i l ∧ ¬ Separated k j) ∨
+    (¬ Meets i l ∧ ¬ Separated i l ∧ Separated k j) := by
+  simp only [meets_iff, separated_iff] at *; omega
 
 /-- ML1: an interval cannot meet itself. -/
 theorem ML1 (i : Iv) : ¬ Meets i i := by

@@ -116,7 +116,7 @@ theorem comp_sound (A B : List Rel) (t u v : Iv) (h1 : HoldsIn A t u) (h2 : Hold
     HoldsIn (comp A B) t v := by
   obtain ⟨x, hx, hxh⟩ := h1
   obtain ⟨y, hy, hyh⟩ := h2
-  obtain ⟨r, hr, -⟩ := exactly_one t v
+  obtain ⟨r, hr⟩ := exists_rel t v
   exact ⟨r, mem_comp.mpr ⟨x, hx, y, hy, table_sound x y r t u v hxh hyh hr⟩, hr⟩
 
 /-- Tightness of composition: every relation in `A.B` is realized by some intervals `t`, `u`, `v`
