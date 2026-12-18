@@ -39,7 +39,9 @@ $APALACHE check --length=0 --init=Init --next=Next \
   --inv=OpsValid,SpanLeast,GapOk,InterOk,UnionOk,MinusOk,ChopOk AllenOps.tla
 $APALACHE check --length=0 --init=Init --next=Next \
   --inv=EnclosesOk,PointPos,WithOk,ClampOk AllenPoints.tla
-# expect: "The outcome is: NoError" and "EXITCODE: OK" for all three
+$APALACHE check --length=0 --init=Init --next=Next \
+  --inv=M1,M2,BetweenOk,ML1,ML2,ML3,M3,M4,M5 AllenAxioms.tla
+# expect: "The outcome is: NoError" and "EXITCODE: OK" for all four
 
 cd ../lean && lake build          # expect: "Build completed successfully."
 ```
@@ -69,6 +71,33 @@ manual edits to the generated files.
 | `before(p)` / `contains(p)` / `after(p)`: exactly one holds; `after`/`before` mean every point of the interval is greater/less than `p` | `PointPos` | `point_trichotomy`, `afterPt_iff`, `beforePt_iff` |
 | `with-` / `with+` exist iff the result is valid, set one endpoint, and are the identity at the current endpoint | `WithOk` | `withMinus_some_iff`, `withPlus_some_iff`, `withMinus_spec`, `withPlus_spec`, `withMinus_self`, `withPlus_self` |
 | `clamp` lands in the interval, fixes exactly its points, is idempotent, monotone, and returns a nearest point | `ClampOk` | `clamp_contains`, `clamp_eq_iff`, `clamp_idem`, `clamp_mono`, `clamp_nearest` |
+
+## The Allen-Hayes Meets axioms
+
+`AxiomSpec.scala` tests the `Meets` axioms of "Moments and Points in an Interval-Based Temporal Logic" (M1-M5, ML1-ML3,
+M4.1) on random `Instant` intervals. `lean/Between/Axioms.lean` proves each one for every interval with integer
+endpoints, with `Meets` the library's `m` relation, and `apalache/AllenAxioms.tla` checks the universal ones
+over all integers.
+
+| Axiom | Lean | Apalache |
+|---|---|---|
+| M1 meeting place is unique | `M1` | `M1` |
+| M2 exactly one of: `i` meets `l`, `i : m : l`, `k : n : j` | `M2` | `M2`, `BetweenOk` |
+| M3 time does not start or stop | `M3` | `M3` |
+| M4 a run `m : i : j : n` has a spanning period `k` with `m : k : n` | `M4`, `M4_all` | `M4` |
+| M4.1 ordered union `i + j` sits between `m` and `n` | `M4_1` | `M4` |
+| M5 only one period between two meeting places | `M5` | `M5` |
+| ML1-ML3 no period meets itself, `meets` is asymmetric, no `i : m : i` | `ML1`, `ML2`, `ML3` | `ML1`, `ML2`, `ML3` |
+
+Notes:
+- **M5 is one-directional.** `AxiomSpec` tests `((i : j : l) && (i : k : l)) == (j == k)`, a biconditional. The
+  `==` direction is not a theorem (`M5_iff_is_false` gives a counterexample: `j = k = [0,1]`, `i = [5,6]`, `l = [7,8]`).
+  The test only passes because its generator never produces `j == k`. The proved axiom is the implication.
+- **M3 needs unbounded endpoints.** It is proved for `Int` as a mathematical type. A bounded endpoint type, such as
+  `Instant`, has no period before an interval that starts at its minimum, so M3 cannot hold there at the very edge;
+  `AxiomSpec`'s generator avoids those intervals.
+- **No moments or points.** The library only has intervals with `lo < hi`, and `AxiomSpec` only covers the `Meets`
+  axioms, so the moment and point axioms of the paper are not modeled.
 
 ## Differential check: tying the model to the Scala code
 
