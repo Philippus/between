@@ -80,3 +80,4 @@ lean += ["]", "", "end Between"]
 missing = [(k, r) for k, v in table.items() for r in v if (*k, r) not in wit]
 extra = [(k, r) for (*k, r) in wit if r not in table[tuple(k)]]
 print("entries", len(table), "witnesses", len(wit), "UNTIGHT", missing, "UNSOUND", extra)
+assert not missing and not extra, "the table and its witnesses disagree"

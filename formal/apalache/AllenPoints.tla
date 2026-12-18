@@ -1,7 +1,12 @@
 ---- MODULE AllenPoints ----
 \* Point operations of Interval.scala (after/before/contains/with-/with+/clamp/encloses),
-\* checked over ALL integer endpoints. p is c1 and a second point q is c2; Allen.Init gives c1 < c2, so q > p.
+\* checked over ALL integer endpoints. p is c1 and a second point q is c2, with no order assumed between them.
 EXTENDS Integers, AllenOps
+
+\* Like Allen.Init, but c1 and c2 are arbitrary integers, not the endpoints of an interval.
+InitPts ==
+  /\ a1 \in Int /\ a2 \in Int /\ b1 \in Int /\ b2 \in Int /\ c1 \in Int /\ c2 \in Int
+  /\ a1 < a2 /\ b1 < b2
 
 \* @type: Int;
 P == c1

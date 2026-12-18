@@ -107,6 +107,35 @@ theorem sets_match :
 /-- The real `transitivityTable` equals the generated Lean `table` (all 169 entries). -/
 theorem table_match : tableRows = goldenTable := by decide +kernel
 
+/-- The grid of interval endpoints 0..4, `a` outer and `b` inner, as `DifferentialSpec` enumerates it. -/
+def gridIntervals : List (Int × Int) :=
+  (List.range 5).flatMap fun a =>
+    ((List.range 5).filter fun b => decide (a < b)).map fun b => (Int.ofNat a, Int.ofNat b)
+
+/-- The points -1..5. -/
+def gridPoints : List Int := (List.range 7).map fun p => Int.ofNat p - 1
+
+/-- The golden pairs are exactly the 100 pairs of intervals with endpoints in 0..4, so the checks above cannot pass on a
+shortened or reordered grid. -/
+theorem pairs_grid :
+    goldenPairs.map (fun p => (p.1, p.2.1, p.2.2.1, p.2.2.2.1)) =
+      gridIntervals.flatMap fun x => gridIntervals.map fun y => (x.1, x.2, y.1, y.2) := by
+  decide +kernel
+
+/-- The golden points are exactly the 70 pairs of an interval of the grid and a point in -1..5. -/
+theorem points_grid :
+    goldenPoints.map (fun p => (p.1, p.2.1, p.2.2.1)) =
+      gridIntervals.flatMap fun x => gridPoints.map fun p => (x.1, x.2, p) := by
+  decide +kernel
+
+/-- The relations composed by `constraints_match` are well formed (indices in 0..12, ascending, no duplicates), so
+`ofIdx` drops nothing, and include the empty relation, every basic relation and `full`. -/
+theorem constraint_sets_wellformed :
+    goldenConstraintSets.map (fun a => (ofIdx a).map Rel.idx) = goldenConstraintSets ∧
+    [] ∈ goldenConstraintSets ∧ (∀ r ∈ Rel.all, [r.idx] ∈ goldenConstraintSets) ∧
+    Rel.all.map Rel.idx ∈ goldenConstraintSets ∧ goldenConstraintSets.length = 22 := by
+  decide +kernel
+
 /-- `Relation.constraints` equals the model's `comp` on every pair of the grid of relations. -/
 theorem constraints_match : constraintRows = goldenConstraints := by decide +kernel
 

@@ -37,7 +37,7 @@ $APALACHE check --length=0 --init=Init --next=Next \
   --inv=ExactlyOne,InverseOk,InverseInvolutive,TableSound,TableTotal Allen.tla
 $APALACHE check --length=0 --init=Init --next=Next \
   --inv=OpsValid,SpanLeast,GapOk,InterOk,UnionOk,MinusOk,ChopOk AllenOps.tla
-$APALACHE check --length=0 --init=Init --next=Next \
+$APALACHE check --length=0 --init=InitPts --next=Next \
   --inv=EnclosesOk,PointPos,WithOk,ClampOk AllenPoints.tla
 $APALACHE check --length=0 --init=Init --next=Next \
   --inv=M1,M2,BetweenOk,ML1,ML2,ML3,M3,M4,M5 AllenAxioms.tla
@@ -116,8 +116,11 @@ entries of the real `transitivityTable`, and `Relation.constraints` on all 484 p
 empty relation, every basic relation, `full`/`dur`/`con`/`concur` and four mixed sets). It renders the results as
 `lean/Between/Golden.lean`.
 `lean/Between/Differential.lean` then evaluates the Lean model on the same inputs, and the kernel checks
-that every value is identical (`pairs_match`, `points_match`, `inverse_match`, `sets_match`, `table_match`, `constraints_match`). The last one compares `Relation.constraints`
-with `comp` in `Algebra.lean` on those 22 x 22 sets. That is a check on a grid, not a proof that the two agree on all
+that every value is identical (`pairs_match`, `points_match`, `inverse_match`, `sets_match`, `table_match`,
+`constraints_match`). `pairs_grid`, `points_grid` and `constraint_sets_wellformed` check that the golden grids are
+exactly the intended ones (100 pairs, 70 points, 22 relations), so the checks cannot pass on a shortened grid.
+`constraints_match` compares `Relation.constraints` with `comp` in `Algebra.lean` on those 22 x 22 sets. That is a
+check on a grid, not a proof that the two agree on all
 sets, but the grid separates the plausible mistakes (swapped arguments, intersection for union, a wrong empty set).
 
 - `sbt test` fails if `Golden.lean` is stale. After changing `Interval.scala` or `Relation.scala`, regenerate
@@ -125,9 +128,7 @@ sets, but the grid separates the plausible mistakes (swapped arguments, intersec
   makes the Lean build fail.
 - Only the Lean model is checked against the Scala code. The Apalache specs are hand-copied from `Interval.scala`
   and checked by reading, and `Allen.tla`, `AllenOps.tla`, `AllenPoints.tla` and `AllenAxioms.tla` are not tied to the
-  library by a test. In `AllenPoints.tla` the two points are `c1 < c2` (from `Allen.Init`), so the Apalache
-  `PointPos` and `ClampOk` checks only exercise the case `p < q`; Lean's `clamp_nearest` and `point_trichotomy` cover
-  every point.
+  library by a test.
 - `gen.py` also parses `full` and `concur` from `Relation.scala`, so the transitivity table and the Lean and
   Apalache specs are regenerated from the source and not from a hand copy.
 

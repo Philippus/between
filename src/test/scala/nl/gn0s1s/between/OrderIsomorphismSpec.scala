@@ -25,17 +25,18 @@ object OrderIsomorphismSpec extends Properties("Order isomorphism") {
 
     def toInt(i: Interval[T]): Interval[Int] = Interval[Int](rank(i.`-`), rank(i.`+`)).get
 
-    val pairs  = for { x <- ivs; y <- ivs } yield {
+    val pairs         = for { x <- ivs; y <- ivs } yield {
       val expected = Rows.pairRow(toInt(x), toInt(y))(identity)
       val actual   = scala.util.Try(Rows.pairRow(x, y)(rank)).toOption
       actual.contains(expected)
     }
-    val points = for { x <- ivs; p <- values } yield {
+    val points        = for { x <- ivs; p <- values } yield {
       val expected = Rows.pointRow(toInt(x), rank(p))(identity)
       val actual   = scala.util.Try(Rows.pointRow(x, p)(rank)).toOption
       actual.contains(expected)
     }
-    iis.nonEmpty && pairs.forall(identity) && points.forall(identity)
+    val sameIntervals = ivs.size == iis.size && ivs.map(toInt).toSet == iis.toSet
+    iis.nonEmpty && sameIntervals && pairs.forall(identity) && points.forall(identity)
   }
 
   private val nan = Double.NaN
@@ -56,7 +57,8 @@ object OrderIsomorphismSpec extends Properties("Order isomorphism") {
     check(List(d("0"), d("1.0"), d("1.00"), d("2"), d("2.50"), d("2.5")))
   }
 
-  property("scala BigDecimal") = check(List(BigDecimal("0"), BigDecimal("1.0"), BigDecimal("1.00"), BigDecimal("2.5")))
+  property("scala BigDecimal") =
+    check(List(BigDecimal("0"), BigDecimal("1.0"), BigDecimal("1.00"), BigDecimal("2.5"), BigDecimal("3")))
 
   property("String") = check(List("", "a", "ab", "b"))
 }
