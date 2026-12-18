@@ -22,8 +22,6 @@ scalaVersion := "3.3.9"
 crossScalaVersions += "2.13.18"
 
 scalacOptions += "-Xsource:3"
-// Scala 3 makes the synthetic `copy` private along with the private constructor; on 2.13 it stays public and would
-// let callers build an Interval with `-` >= `+`.
 scalacOptions ++= {
   CrossVersion.partialVersion(scalaVersion.value) match {
     case Some((2, 13)) => Seq("-Xsource-features:case-apply-copy-access")

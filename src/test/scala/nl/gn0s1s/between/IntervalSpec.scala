@@ -204,8 +204,6 @@ object IntervalSpec extends Properties("Interval") {
       }
   }
 
-  // `copy` would let a caller build an interval with `-` >= `+`, which breaks the invariant that `Interval.apply`
-  // enforces. Scala 3 makes it private with the constructor; Scala 2.13 needs -Xsource-features:case-apply-copy-access.
   property("copy is not public") = {
     classOf[Interval[?]].getDeclaredMethods
       .filter(_.getName == "copy")
