@@ -103,4 +103,52 @@ theorem conv_comp (A B : List Rel) (r : Rel) : r ∈ conv (comp A B) ↔ r ∈ c
 theorem conv_conv (A : List Rel) (r : Rel) : r ∈ conv (conv A) ↔ r ∈ A := by
   simp [mem_conv, inverse_inverse]
 
+/-! Inference. A general relation `A` holds between `t` and `u` when some member of `A` does. -/
+
+/-- `A` holds between `t` and `u`. -/
+def HoldsIn (A : List Rel) (t u : Iv) : Prop := ∃ r ∈ A, r.holds t u
+
+/-- Soundness of composition: if `A` holds between `t` and `u` and `B` between `u` and `v`, then
+`A.B` holds between `t` and `v`. This is the step that path consistency repeats. -/
+theorem comp_sound (A B : List Rel) (t u v : Iv) (h1 : HoldsIn A t u) (h2 : HoldsIn B u v) :
+    HoldsIn (comp A B) t v := by
+  obtain ⟨x, hx, hxh⟩ := h1
+  obtain ⟨y, hy, hyh⟩ := h2
+  obtain ⟨r, hr, -⟩ := exactly_one t v
+  exact ⟨r, mem_comp.mpr ⟨x, hx, y, hy, table_sound x y r t u v hxh hyh hr⟩, hr⟩
+
+/-- Tightness of composition: every relation in `A.B` is realized by some intervals `t`, `u`, `v`
+with a member of `A` between `t` and `u` and a member of `B` between `u` and `v`. So `A.B` is the
+strongest relation that follows from `A` and `B` alone. -/
+theorem comp_tight (A B : List Rel) (r : Rel) (hr : r ∈ comp A B) :
+    ∃ t u v : Iv, HoldsIn A t u ∧ HoldsIn B u v ∧ r.holds t v := by
+  obtain ⟨x, hx, y, hy, hxy⟩ := mem_comp.mp hr
+  obtain ⟨t, u, v, h1, h2, h3⟩ := table_tight x y r hxy
+  exact ⟨t, u, v, ⟨x, hx, h1⟩, ⟨y, hy, h2⟩, h3⟩
+
+/-- A chain continuing from some interval: each step is a relation and the interval it leads to. -/
+abbrev Steps := List (List Rel × Iv)
+
+/-- Each step's relation holds between the interval before it and the interval after it. -/
+def PathHolds : Iv → Steps → Prop
+  | _, [] => True
+  | t, (B, u) :: rest => HoldsIn B t u ∧ PathHolds u rest
+
+/-- The interval at the end of the chain. -/
+def Steps.last : Iv → Steps → Iv
+  | t, [] => t
+  | _, (_, u) :: rest => Steps.last u rest
+
+/-- `A` composed with the relations of every step. -/
+def compSteps (A : List Rel) : Steps → List Rel
+  | [] => A
+  | (B, _) :: rest => compSteps (comp A B) rest
+
+/-- Soundness of a chain `a0 (r1) a1 ... (rn) an`: `r1.r2. ... .rn` holds between `a0` and `an`. -/
+theorem chain_sound : ∀ (steps : Steps) (A : List Rel) (t u : Iv),
+    HoldsIn A t u → PathHolds u steps → HoldsIn (compSteps A steps) t (Steps.last u steps)
+  | [], _, _, _, h, _ => h
+  | (B, w) :: rest, A, t, u, h, ⟨hB, hrest⟩ =>
+    chain_sound rest (comp A B) t w (comp_sound A B t u w h hB) hrest
+
 end Between
