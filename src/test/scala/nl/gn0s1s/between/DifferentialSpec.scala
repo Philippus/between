@@ -20,8 +20,8 @@ object DifferentialSpec extends Properties("Differential") {
 
   /** Relations to compose: the empty relation, every basic relation, the named sets and some from the paper. */
   private val constraintSets: List[Set[Relation]] =
-    Set.empty[Relation] :: relations.map(Set(_)) ++
-      List(
+    Set.empty[Relation] :: relations.map(r => Set[Relation](r)) ++
+      List[Set[Relation]](
         Relation.full,
         Relation.dur,
         Relation.con,
