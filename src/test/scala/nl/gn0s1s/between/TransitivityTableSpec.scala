@@ -8,12 +8,28 @@ object TransitivityTableSpec extends Properties("Transitivity Table") {
     Relation.transitivityTable.size == 169
   }
 
+  property("has 27 distinct results") = {
+    Relation.transitivityTable.values.toSet.size == 27
+  }
+
+  property("has results of 1, 3, 5, 9 or 13 members") = {
+    Relation.transitivityTable.values.map(_.size).toSet == Set(1, 3, 5, 9, 13)
+  }
+
   property("contains 22x <") = {
     Relation.transitivityTable.values.count(_.==(Set(<))) == 22
   }
 
   property("contains 22x >") = {
     Relation.transitivityTable.values.count(_.==(Set(>))) == 22
+  }
+
+  property("contains 9x d") = {
+    Relation.transitivityTable.values.count(_.==(Set(d))) == 9
+  }
+
+  property("contains 9x di") = {
+    Relation.transitivityTable.values.count(_.==(Set(di))) == 9
   }
 
   property("contains 7x o, fi, di") = {
