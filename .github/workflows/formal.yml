@@ -1,0 +1,45 @@
+name: formal
+on:
+  push:
+    branches: [main]
+    paths: ["formal/**", "src/main/scala/**", ".github/workflows/formal.yml"]
+  pull_request:
+    branches: [main]
+    paths: ["formal/**", "src/main/scala/**", ".github/workflows/formal.yml"]
+env:
+  APALACHE_VERSION: 0.63.0
+  APALACHE_SHA256: 0d135c7a5756a0bb47174a6767ca05dbebbc6ad3e2254f0f19fa574ea86d4da8
+  ELAN_VERSION: v4.5.0
+  ELAN_SHA256: 797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4
+jobs:
+  formal:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Install Apalache
+        run: |
+          curl -sSfL -o apalache.tgz \
+            "https://github.com/apalache-mc/apalache/releases/download/v${APALACHE_VERSION}/apalache.tgz"
+          echo "${APALACHE_SHA256}  apalache.tgz" | sha256sum -c -
+          mkdir -p "$HOME/apalache" && tar xzf apalache.tgz -C "$HOME/apalache"
+          echo "APALACHE=$HOME/apalache/apalache/bin/apalache-mc" >> "$GITHUB_ENV"
+      - name: Install elan
+        run: |
+          curl -sSfL -o elan.tar.gz \
+            "https://github.com/leanprover/elan/releases/download/${ELAN_VERSION}/elan-x86_64-unknown-linux-gnu.tar.gz"
+          echo "${ELAN_SHA256}  elan.tar.gz" | sha256sum -c -
+          mkdir elan-dl && tar xzf elan.tar.gz -C elan-dl
+          ./elan-dl/elan-init -y --default-toolchain none --no-modify-path
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.elan/toolchains
+          key: elan-${{ hashFiles('formal/lean/lean-toolchain') }}
+      - name: Run Apalache and Lean checks
+        run: formal/run.sh
+      - name: Generated specs are up to date
+        run: git diff --exit-code -- formal
