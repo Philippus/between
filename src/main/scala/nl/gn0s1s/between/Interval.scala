@@ -11,7 +11,7 @@ final case class Interval[T] private (`-`: T, `+`: T)(implicit ordering: Orderin
   def before(s: Interval[T]): Boolean   = this < s
   def precedes(s: Interval[T]): Boolean = this < s
 
-  def m(s: Interval[T]): Boolean     = t.`+` == s.`-`
+  def m(s: Interval[T]): Boolean     = ordering.equiv(t.`+`, s.`-`)
   def meets(s: Interval[T]): Boolean = this m s
 
   def o(s: Interval[T]): Boolean        = t.`-` < s.`-` && t.`+` > s.`-` && t.`+` < s.`+`
@@ -24,7 +24,7 @@ final case class Interval[T] private (`-`: T, `+`: T)(implicit ordering: Orderin
   def di(s: Interval[T]): Boolean       = s d this
   def contains(s: Interval[T]): Boolean = s d this
 
-  def s(s: Interval[T]): Boolean      = t.`-` == s.`-` && t.`+` < s.`+`
+  def s(s: Interval[T]): Boolean      = ordering.equiv(t.`-`, s.`-`) && t.`+` < s.`+`
   def starts(s: Interval[T]): Boolean = this s s
 
   def si(s: Interval[T]): Boolean        = s s this
@@ -33,7 +33,7 @@ final case class Interval[T] private (`-`: T, `+`: T)(implicit ordering: Orderin
   def d(s: Interval[T]): Boolean      = t.`-` > s.`-` && t.`+` < s.`+`
   def during(s: Interval[T]): Boolean = this d s
 
-  def f(s: Interval[T]): Boolean        = t.`-` > s.`-` && t.`+` == s.`+`
+  def f(s: Interval[T]): Boolean        = t.`-` > s.`-` && ordering.equiv(t.`+`, s.`+`)
   def finishes(s: Interval[T]): Boolean = this f s
   def ends(s: Interval[T]): Boolean     = this f s
 
@@ -47,12 +47,15 @@ final case class Interval[T] private (`-`: T, `+`: T)(implicit ordering: Orderin
   def after(s: Interval[T]): Boolean      = s < this
   def precededBy(s: Interval[T]): Boolean = s < this
 
+  private[between] def sameAs(s: Interval[T]): Boolean =
+    ordering.equiv(t.`-`, s.`-`) && ordering.equiv(t.`+`, s.`+`)
+
   def findRelation(s: Interval[T]): Relation = Relation.findRelation[T](this, s)
 
   def abuts(s: Interval[T]): Boolean = (this m s) || (this mi s)
 
-  def encloses(s: Interval[T]): Boolean   = (this di s) || (this == s) || (this si s) || (this fi s)
-  def enclosedBy(s: Interval[T]): Boolean = (this d s) || (this == s) || (this s s) || (this f s)
+  def encloses(s: Interval[T]): Boolean   = (this di s) || (this sameAs s) || (this si s) || (this fi s)
+  def enclosedBy(s: Interval[T]): Boolean = (this d s) || (this sameAs s) || (this s s) || (this f s)
 
   def gap(s: Interval[T]): Option[Interval[T]] =
     if (this < s || this > s) {
@@ -99,9 +102,9 @@ final case class Interval[T] private (`-`: T, `+`: T)(implicit ordering: Orderin
 
   def contains(p: T): Boolean = t.`-` <= p && t.`+` >= p
 
-  def endsAt(p: T): Boolean = t.`+` == p
+  def endsAt(p: T): Boolean = ordering.equiv(t.`+`, p)
 
-  def startsAt(p: T): Boolean = t.`-` == p
+  def startsAt(p: T): Boolean = ordering.equiv(t.`-`, p)
 
   def `with-`(p: T): Option[Interval[T]] = Interval[T](p, t.`+`)
 
