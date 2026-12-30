@@ -18,7 +18,7 @@ ThisBuild / versionPolicyIntention := Compatibility.None
 
 Compile / packageBin / packageOptions += Package.ManifestAttributes("Automatic-Module-Name" -> "nl.gn0s1s.between")
 
-scalaVersion := "3.3.9"
+scalaVersion := "3.9.0"
 
 libraryDependencies ++= Seq(
   "org.scalacheck" %% "scalacheck" % "1.20.0" % Test
