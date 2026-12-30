@@ -19,15 +19,6 @@ ThisBuild / versionPolicyIntention := Compatibility.None
 Compile / packageBin / packageOptions += Package.ManifestAttributes("Automatic-Module-Name" -> "nl.gn0s1s.between")
 
 scalaVersion := "3.3.9"
-crossScalaVersions += "2.13.18"
-
-scalacOptions += "-Xsource:3"
-scalacOptions ++= {
-  CrossVersion.partialVersion(scalaVersion.value) match {
-    case Some((2, 13)) => Seq("-Xsource-features:case-apply-copy-access")
-    case _             => Nil
-  }
-}
 
 libraryDependencies ++= Seq(
   "org.scalacheck" %% "scalacheck" % "1.20.0" % Test
