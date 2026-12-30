@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        scala-version: [2.13.x, 3.3.x]
+        scala-version: [3.3.x]
         java-version: [17, 21, 25]
     steps:
       - uses: actions/checkout@v5
